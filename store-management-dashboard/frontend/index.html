@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Store Management & SOC Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --success: #3fb950;
+      --warning: #d29922;
+      --danger: #f85149;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      min-height: 100vh;
+    }
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 1.5rem 0;
+    }
+    .sidebar h1 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 0 1.25rem;
+      margin-bottom: 1.5rem;
+      color: var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .nav-section {
+      margin-bottom: 1rem;
+    }
+    .nav-section span {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 0 1.25rem;
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+    .nav-section a {
+      display: block;
+      padding: 0.5rem 1.25rem;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.9rem;
+      border-left: 3px solid transparent;
+    }
+    .nav-section a:hover, .nav-section a.active {
+      background: rgba(88, 166, 255, 0.08);
+      border-left-color: var(--accent);
+    }
+    main {
+      padding: 2rem;
+      overflow: auto;
+    }
+    .page { display: none; }
+    .page.active { display: block; }
+    h2 {
+      font-size: 1.5rem;
+      margin-bottom: 1.25rem;
+      font-weight: 600;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+    }
+    .card .label { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.25rem; }
+    .card .value { font-size: 1.5rem; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+    .card.danger .value { color: var(--danger); }
+    .card.success .value { color: var(--success); }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 1.5rem;
+      overflow: hidden;
+    }
+    .panel-header {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .panel-body { padding: 1rem 1.25rem; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td { text-align: left; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
+    tr:last-child td { border-bottom: none; }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .badge.info { background: rgba(88, 166, 255, 0.2); color: var(--accent); }
+    .badge.warning { background: rgba(210, 153, 34, 0.2); color: var(--warning); }
+    .badge.critical { background: rgba(248, 81, 73, 0.2); color: var(--danger); }
+    .badge.success { background: rgba(63, 185, 80, 0.2); color: var(--success); }
+    button, .btn {
+      font-family: inherit;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    button.primary, .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--bg);
+    }
+    button:hover, .btn:hover { filter: brightness(1.1); }
+    input, select {
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+    .form-row { display: flex; gap: 0.75rem; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; }
+    .form-row label { min-width: 80px; }
+    .loading { color: var(--muted); }
+    .error { color: var(--danger); font-size: 0.9rem; margin-top: 0.5rem; }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <h1>Store + SOC</h1>
+      <nav class="nav-section">
+        <span>Store</span>
+        <a href="#" data-page="dashboard" class="active">Dashboard</a>
+        <a href="#" data-page="products">Products</a>
+        <a href="#" data-page="sales">Sales</a>
+      </nav>
+      <nav class="nav-section">
+        <span>SOC</span>
+        <a href="#" data-page="audit">Audit Log</a>
+        <a href="#" data-page="alerts">Security Alerts</a>
+      </nav>
+    </aside>
+    <main>
+      <div id="page-dashboard" class="page active">
+        <h2>Dashboard</h2>
+        <div class="cards" id="dashboard-cards"></div>
+        <div class="panel">
+          <div class="panel-header">Quick links</div>
+          <div class="panel-body">
+            <a href="#" data-page="products" class="btn primary" style="margin-right:0.5rem">Add product</a>
+            <a href="#" data-page="sales" class="btn">Record sale</a>
+            <a href="#" data-page="audit" class="btn">View audit log</a>
+          </div>
+        </div>
+      </div>
+      <div id="page-products" class="page">
+        <h2>Products</h2>
+        <div class="panel">
+          <div class="panel-header">Add product</div>
+          <div class="panel-body">
+            <div class="form-row">
+              <label>Name</label><input type="text" id="p-name" placeholder="Product name" />
+              <label>SKU</label><input type="text" id="p-sku" placeholder="SKU" />
+              <label>Price</label><input type="number" id="p-price" step="0.01" placeholder="0.00" />
+              <label>Qty</label><input type="number" id="p-qty" value="0" />
+              <label>Category</label><input type="text" id="p-category" placeholder="Category" />
+              <button class="primary" id="btn-add-product">Add</button>
+            </div>
+            <div id="product-form-error" class="error"></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">Product list</div>
+          <div class="panel-body">
+            <div id="products-list" class="loading">Loading…</div>
+          </div>
+        </div>
+      </div>
+      <div id="page-sales" class="page">
+        <h2>Sales</h2>
+        <div class="panel">
+          <div class="panel-header">Record sale</div>
+          <div class="panel-body">
+            <div class="form-row">
+              <label>Product</label>
+              <select id="sale-product"><option value="">Select product</option></select>
+              <label>Quantity</label><input type="number" id="sale-qty" value="1" min="1" />
+              <button class="primary" id="btn-record-sale">Record sale</button>
+            </div>
+            <div id="sale-form-error" class="error"></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">Recent sales</div>
+          <div class="panel-body">
+            <div id="sales-list" class="loading">Loading…</div>
+          </div>
+        </div>
+      </div>
+      <div id="page-audit" class="page">
+        <h2>Audit log (SOC)</h2>
+        <div class="panel">
+          <div class="panel-header">Audit events</div>
+          <div class="panel-body">
+            <div id="audit-list" class="loading">Loading…</div>
+          </div>
+        </div>
+      </div>
+      <div id="page-alerts" class="page">
+        <h2>Security alerts (SOC)</h2>
+        <div class="panel">
+          <div class="panel-header">Open alerts</div>
+          <div class="panel-body">
+            <div id="alerts-list" class="loading">Loading…</div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
